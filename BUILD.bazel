@@ -1,0 +1,17 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "main_headers",
+    srcs = ["include/rx_socket.cpp"],
+    hdrs = ["include/rx_socket.h"],
+    textual_hdrs = ["include/packet/packet_compents.cpp"],
+    includes = ["include"],
+)
+
+cc_binary(
+    name = "main",
+    srcs = ["include/main.cpp"],
+    copts = ["-std=c++17"],
+    deps = [":main_headers"],
+)
