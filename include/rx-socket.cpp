@@ -1,4 +1,4 @@
-#include <rx_socket.h>
+#include <rx-socket.h>
 
 int RX_sock::connect() {
   in_sock_ = socket(AF_INET, SOCK_DGRAM, 0);
