@@ -3,9 +3,9 @@ load("@rules_cc//cc:defs.bzl", "cc_library")
 
 cc_library(
     name = "main_headers",
-    srcs = ["include/rx_socket.cpp"],
-    hdrs = ["include/rx_socket.h"],
-    textual_hdrs = ["include/packet/packet_compents.cpp"],
+    srcs = ["include/rx-socket.cpp","include/parse-packet.cpp"],
+    hdrs = ["include/rx-socket.h","include/parse-packet.h"],
+    textual_hdrs = ["include/packet/packet_components.h"],
     includes = ["include"],
 )
 

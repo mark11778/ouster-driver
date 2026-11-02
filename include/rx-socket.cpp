@@ -53,7 +53,7 @@ void RX_sock::start_listening() {
     return;
   }
 
-  if(callFunc_ != nullptr) {
+  if(callFunc_ == nullptr) {
     std::cout << "Callback function is not defined\n";
     return;
   }
@@ -65,9 +65,12 @@ void RX_sock::start_listening() {
 
     if (packet_size == -1) {
       std::cout << "timed out did not recieved any packets, will attempt " << num_packs_ <<" more times\n";
-      if (callFunc_) callFunc_(raw_data);
     } else {
       std::cout << "recieved a packet of size : " << packet_size << std::endl;
+      if (callFunc_) {
+        std::cout << "calling callback function \n";
+        callFunc_(raw_data);
+      }
     }
   }
 }

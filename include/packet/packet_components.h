@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstdint>
 
 namespace lidar_packet {
@@ -105,4 +107,18 @@ namespace lidar_packet {
   }__attribute__((packed));
 
   static_assert(sizeof(DataBlock) * 8 == 384);
+
+  struct LiDAR_col final {
+    Column_Header hdr;
+    Column_Block blk[128];
+  }__attribute((packed));
+
+
+  struct LiDAR_pkt final {
+    Header hdr;
+    LiDAR_col cols[16];
+    Footer ftr;
+  }__attribute__((packed));
+
+  static_assert(sizeof(LiDAR_pkt) == 24832);
 }
