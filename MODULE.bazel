@@ -1,3 +1,0 @@
-module(name = "ouster_driver")
-
-bazel_dep(name = "rules_cc", version = "0.2.17")

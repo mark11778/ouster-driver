@@ -1,9 +1,9 @@
 #include <iostream>
 
-#include "rx-socket.h"
-#include "packet/packet_components.h"
+#include "packets/rx-socket.h"
+#include "parse/packet/packet_components.h"
 
-#include "parse-packet.h"
+#include "parse/parse-packet.h"
 
 int main() {
   IMU_parse imu{};

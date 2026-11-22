@@ -1,5 +1,3 @@
-/bazel-*
+build/
 
-/include/config.md
-
-/test
+test/
