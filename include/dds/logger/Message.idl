@@ -1,7 +1,0 @@
-Module Logger {
-  @topic
-  struct Message {
-      string msg;
-      string log_level;
-    };
-  };
