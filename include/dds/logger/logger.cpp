@@ -1,7 +1,7 @@
 // #include "include/dds/logger/logger.h"
 #include "logger.h"
 
-LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
+LiDAR_logger::LiDAR_logger(){
   int argc = 1;
   char arg0[] = "lidar_logger";
   char* argv[] = {arg0, nullptr};
@@ -69,17 +69,10 @@ LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
 
   std::string msg = "Initailzied LiDAR logger writer";
   std::string log_level = "INFO";
-  send_log(std::move(msg), std::move(log_level));
+  publish_msg(std::move(msg), std::move(log_level));
 }
 
-LiDAR_logger::~LiDAR_logger() {
-  par_->delete_contained_entities();
-  dpf_->delete_participant(par_);
-  TheServiceParticipant->shutdown();
-}
-
-int LiDAR_logger::send_log(std::string msg, std::string log_level) {
-  
+int LiDAR_logger::publish_msg(std::string msg, std::string log_level) {
   if(CORBA::is_nil(writer_.in())) return -1;
 
   Logger::Message pub;
@@ -89,7 +82,7 @@ int LiDAR_logger::send_log(std::string msg, std::string log_level) {
   DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
 
   if(ret != DDS::RETCODE_OK) return -1;
-  std::cout << "Published: " << msg << " : " << log_level << std::endl;
+  std::cout << "Published: " << "[" << log_level << "] " << msg << std::endl;
   return 0;
 }
 

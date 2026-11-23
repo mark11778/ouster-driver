@@ -4,4 +4,21 @@ module Logger {
       string msg;
       string log_level;
     };
-  };
+};
+
+module Lidar {
+  @topic
+  struct IMU {
+      int64 timeIMU;
+      int64 timeACCEL;
+      int64 timeGRYO;
+
+      float x_accel;
+      float y_accel;
+      float z_accel;
+
+      float x_angvel;
+      float y_angvel;
+      float z_angvel;
+    };
+};

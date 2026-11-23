@@ -13,14 +13,13 @@ int main () {
  // RX_sock rx;
  // IMU_parse imu;
 
-  std::cout << "Hello World!" << std::endl;
 
   // intialize logger
   LiDAR_logger ll{};
-  ll.send_log("Intialized Logger", "INFO");
+  ll.publish_msg("Intialized Logger", "INFO");
 
   // intialize rx-socket
-  ll.send_log("Intializing rx-socket", "INFO");
+  ll.publish_msg("Intializing rx-socket", "INFO");
   int size {sizeof(lidar_packet::Header)};
   size += sizeof(lidar_packet::Footer);
   int col{sizeof(lidar_packet::Column_Header)};
@@ -33,13 +32,13 @@ int main () {
   RX_sock rx{port, local_ip, sensor_ip, size};
  
   if(rx.connect() != 0) {
-    ll.send_log("Failed to connected; received an error return code\n", "ERROR");
+    ll.publish_msg("Failed to connected; received an error return code\n", "ERROR");
     return -1;
   }
-  ll.send_log("finished rx-socket intialization", "INFO");
+  ll.publish_msg("finished rx-socket intialization", "INFO");
 
   // intialize parse-packet
-  ll.send_log("intializing packet parser", "INFO");
+  ll.publish_msg("intializing packet parser", "INFO");
   IMU_parse imu{};
 
   rx.set_num_packets(1000);
