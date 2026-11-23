@@ -1,9 +1,9 @@
-// #include "include/dds/logger/logger.h"
-#include "logger.h"
+#include "dds/lidar/imu_par.h"
 
-LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
+IMU_par::IMU_par(IMU_parse p_imu) 
+  : parser_(p_imu) {
   int argc = 1;
-  char arg0[] = "lidar_logger";
+  char arg0[] = "imu_data";
   char* argv[] = {arg0, nullptr};
 
   dpf_ = TheParticipantFactoryWithArgs(argc, argv);
@@ -27,7 +27,7 @@ LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
     return;
   }
 
-  Logger::MessageTypeSupport_var ts = new Logger::MessageTypeSupportImpl;
+  Lidar::IMUTypeSupport_var ts = new Lidar::IMUTypeSupportImpl;
 
   if(ts->register_type(par_, "") != DDS::RETCODE_OK) {
     error_ = std::string{"failed to create particiant \n"};
@@ -35,7 +35,7 @@ LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
   }
 
   DDS::Topic_var top = par_->create_topic(
-    "logger",
+    "imu_data",
     ts->get_type_name(),
     TOPIC_QOS_DEFAULT,
     nullptr,
@@ -57,8 +57,8 @@ LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
         OpenDDS::DCPS::DEFAULT_STATUS_MASK
       );
 
-  Logger::MessageDataWriter_var message_writer =
-    Logger::MessageDataWriter::_narrow(wri);
+  Lidar::IMUDataWriter_var message_writer =
+    Lidar::IMUDataWriter::_narrow(wri);
 
   if(CORBA::is_nil(message_writer.in())) {
     error_ = std::string{"failed to either create or narrow writer\n"};
@@ -66,31 +66,31 @@ LiDAR_logger::LiDAR_logger() : writer_(nullptr), error_(""){
   }
 
   writer_ = message_writer;
-
-  std::string msg = "Initailzied LiDAR logger writer";
-  std::string log_level = "INFO";
-  send_log(std::move(msg), std::move(log_level));
 }
 
-LiDAR_logger::~LiDAR_logger() {
-  par_->delete_contained_entities();
-  dpf_->delete_participant(par_);
-  TheServiceParticipant->shutdown();
-}
-
-int LiDAR_logger::send_log(std::string msg, std::string log_level) {
-  
+int IMU_par::publish_msg(std::string_view raw) {
   if(CORBA::is_nil(writer_.in())) return -1;
 
-  Logger::Message pub;
-  pub.msg = msg.c_str();
-  pub.log_level = log_level.c_str();
+  lidar_packet::DataBlock* dat = parser_.parse(raw);
+
+  Lidar::IMU pub;
+  pub.timeIMU = dat->timeIMU;
+  pub.timeACCEL = dat->timeAccel;
+  pub.timeGYRO = dat->timeGyro;
+
+  pub.x_accel = dat->x_accel;
+  pub.y_accel = dat->y_accel;
+  pub.z_accel = dat->z_accel;
+
+  pub.x_angvel = dat->x_angVel;
+  pub.y_angvel = dat->y_angVel;
+  pub.z_angvel = dat->z_angVel;
 
   DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
 
   if(ret != DDS::RETCODE_OK) return -1;
-  std::cout << "Published: " << msg << log_level << std::endl;
   return 0;
 }
+
 
 

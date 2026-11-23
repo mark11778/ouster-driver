@@ -1,9 +1,9 @@
+#pragma once
+
 #include <iostream>
 #include <cstring>
 #include <memory>
 #include <string_view>
-
-//#include <dds/DCPS/Service_Participant.h>
 
 #include "packet/packet_components.h"
 

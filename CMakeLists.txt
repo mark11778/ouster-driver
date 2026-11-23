@@ -23,10 +23,17 @@ add_library(driver STATIC
   include/parse/parse-packet.cpp 
   include/parse/parse-packet.h 
   include/parse/packet/packet_components.h 
+
   include/packets/rx-socket.cpp 
   include/packets/rx-socket.h
-  include/dds/logger/logger.h 
-  include/dds/logger/logger.cpp
+
+  include/dds/dds.h 
+  include/dds/dds_par.h 
+  include/dds/dds.cpp 
+  include/dds/logger/logger_par.h 
+  include/dds/logger/logger_par.cpp 
+  include/dds/lidar/imu_par.h 
+  include/dds/lidar/imu_par.cpp
 )
 
 target_link_libraries(driver PRIVATE dds_messages)
