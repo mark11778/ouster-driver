@@ -89,7 +89,7 @@ int LiDAR_logger::send_log(std::string msg, std::string log_level) {
   DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
 
   if(ret != DDS::RETCODE_OK) return -1;
-  std::cout << "Published: " << msg << log_level << std::endl;
+  std::cout << "Published: " << msg << " : " << log_level << std::endl;
   return 0;
 }
 
