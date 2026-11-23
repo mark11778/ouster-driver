@@ -11,7 +11,7 @@ module Lidar {
   struct IMU {
       int64 timeIMU;
       int64 timeACCEL;
-      int64 timeGRYO;
+      int64 timeGYRO;
 
       float x_accel;
       float y_accel;
