@@ -121,4 +121,4 @@ namespace lidar_packet {
   }__attribute__((packed));
 
   static_assert(sizeof(LiDAR_pkt) == 24832);
-}
+} // lidar_packet namespace
