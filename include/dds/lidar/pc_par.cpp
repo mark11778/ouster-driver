@@ -1,4 +1,4 @@
-#include "dds/lidar/imu_par.h"
+#include "dds/lidar/pc_par.h"
 
 PC_par::PC_par() {
 
@@ -57,23 +57,8 @@ PC_par::PC_par() {
   writer_ = message_writer;
 }
 
-int PC_par::publish_msg(
-    const uint16_t frameID, 
-    const std::vector<point>* const cloud
-) {
-  if(CORBA::is_nil(writer_.in()) || !cloud) return -1;
-
-  Lidar::PointCloud pub;
-  pub.frame_id = frameID;
-
-  for (int i = 0; i < (*cloud).size(); i++) {
-    const point& p = (*cloud)[i];
-
-    pub.cloud[i].x = p.x;
-    pub.cloud[i].y = p.y;
-    pub.cloud[i].z = p.z;
-    pub.cloud[i].ref = p.reflectivity;
-  }
+int PC_par::publish_msg(const Lidar::PointCloud& pub) {
+  if(CORBA::is_nil(writer_.in())) return -1;
 
   DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
 

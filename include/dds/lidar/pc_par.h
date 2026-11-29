@@ -8,10 +8,7 @@ class PC_par : public DDS_par {
     PC_par();
     ~PC_par() override = default;
 
-    int publish_msg(
-      const uint16_t frameID, 
-      const std::vector<point> * const cloud
-    );
+    int publish_msg(const Lidar::PointCloud& pub);
 
   private:
     Lidar::PointCloudDataWriter_var writer_;
