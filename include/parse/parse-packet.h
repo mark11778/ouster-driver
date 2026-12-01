@@ -31,8 +31,6 @@ public:
     LiDAR_parse(const LiDAR_parse&) = delete;
     LiDAR_parse& operator=(const LiDAR_parse&) = delete;
 
-    // Only the single UDP receiver thread may call parse().
-    // Stop/join the receiver before destroying this object.
     void parse(std::string_view raw);
 
 private:
@@ -46,9 +44,9 @@ private:
 
     struct pc_msg {
         std::mutex msg_mtx_;
-        std::size_t pkts_seen{};     // Receiver only until sealed
-        std::size_t queue_drops{};   // Receiver only until sealed
-        std::size_t pkts_rcv{};      // Jobs accepted into the work queue
+        std::size_t pkts_seen{};
+        std::size_t queue_drops{};
+        std::size_t pkts_rcv{};
         std::size_t pkts_processed{};
         std::size_t pending{};
         std::size_t valid_points{};
@@ -63,13 +61,10 @@ private:
     struct WorkItem {
         lidar_packet::LiDAR_pkt packet{};
         std::shared_ptr<pc_msg> frame;
-        // A column is assigned to at most one worker per frame.
         std::bitset<COLS_PER_PACKET> columns;
     };
 
     PC_par& pc_topic_;
-    // Receiver-only state. Weak references bound the number of live frames
-    // without extending their lifetime or using reference counts for completion.
     std::array<std::weak_ptr<pc_msg>, MAX_FRAMES> frame_slots_{};
     std::shared_ptr<pc_msg> current_;
     std::uint16_t cur_frame_{};
@@ -83,8 +78,8 @@ private:
     std::mutex pub_mtx_;
     std::condition_variable_any pub_cv_;
     std::deque<std::shared_ptr<pc_msg>> publish_q_;
-    std::uint64_t last_started_{}; // protected by pub_mtx_
-    std::size_t dropped_ready_frames_{}; // protected by pub_mtx_
+    std::uint64_t last_started_{}; // pub_mtx_
+    std::size_t dropped_ready_frames_{}; // pub_mtx_
 
     std::shared_ptr<pc_msg> create_frame(std::uint16_t id);
     void seal_frame();
@@ -94,7 +89,7 @@ private:
     void worker_func_(std::stop_token st);
     std::size_t calc_point(const lidar_packet::LiDAR_col& col, pc_msg& frame);
 
-    // Declare threads last so they are destroyed before the shared state.
+    // threads last
     std::jthread worker_;
     std::array<std::jthread, WORKERS> parse_worker_;
 };

@@ -64,11 +64,8 @@ LiDAR_parse::create_frame(std::uint16_t id) {
         auto frame = std::make_shared<pc_msg>();
         frame->sequence = sequence_;
         frame->msg_.frame_id = id;
-        // Host reception time, not the sensor's acquisition timestamp.
-        frame->msg_.time = std::chrono::duration_cast<std::chrono::nanoseconds>(
+        frame->msg_.time_create = std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::system_clock::now().time_since_epoch()).count();
-        // Explicitly initialize all points, including missing columns, for
-        // compatibility with generated DDS types that have custom constructors.
         for (auto& p : frame->msg_.cloud) {
             p.x = p.y = p.z = 0.0f;
             p.ref = 0;
@@ -91,7 +88,6 @@ void LiDAR_parse::parse(std::string_view raw) {
 
     if (!frame_initialized_ || id != cur_frame_) {
         if (frame_initialized_) {
-            // Reject late packets, including across the 16-bit rollover.
             const auto delta = static_cast<std::uint16_t>(id - cur_frame_);
             if (delta >= 32768) return;
             seal_frame();
@@ -101,7 +97,7 @@ void LiDAR_parse::parse(std::string_view raw) {
         ++sequence_;
         current_ = create_frame(id);
     }
-    if (!current_) return; // Frame was dropped due to backpressure.
+    if (!current_) return; 
 
     ++current_->pkts_seen;
     work.frame = current_;
@@ -121,10 +117,9 @@ void LiDAR_parse::parse(std::string_view raw) {
         std::lock_guard queue_lock(pq_mtx_);
         if (work_q_.size() >= MAX_WORK) {
             ++current_->queue_drops;
-            return; // Never wait for queue space.
+            return;
         }
         work_q_.push_back(std::move(work));
-        // Workers cannot pop this item until queue_lock is released.
         std::lock_guard frame_lock(current_->msg_mtx_);
         ++current_->pkts_rcv;
         ++current_->pending;
@@ -217,7 +212,6 @@ void LiDAR_parse::enqueue_publish(const std::shared_ptr<pc_msg>& frame) {
             ++dropped_ready_frames_;
             return;
         }
-        // Keep ready frames ordered by acquisition, not worker completion.
         auto pos = std::lower_bound(publish_q_.begin(), publish_q_.end(), frame->sequence,
             [](const auto& f, std::uint64_t seq) { return f->sequence < seq; });
         publish_q_.insert(pos, frame);
@@ -238,7 +232,6 @@ void LiDAR_parse::worker_func_(std::stop_token st) {
             if (!pub_cv_.wait(lock, st, [this] { return !publish_q_.empty(); })) return;
             frame = std::move(publish_q_.front());
             publish_q_.pop_front();
-            // Reject any late completion older than this in-flight publication.
             last_started_ = frame->sequence;
             dropped_ready = dropped_ready_frames_;
         }

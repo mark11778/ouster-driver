@@ -57,8 +57,11 @@ PC_par::PC_par() {
   writer_ = message_writer;
 }
 
-int PC_par::publish_msg(const Lidar::PointCloud& pub) {
+int PC_par::publish_msg(Lidar::PointCloud& pub) {
   if(CORBA::is_nil(writer_.in())) return -1;
+  pub.time_sent = std::chrono::duration_cast<std::chrono::nanoseconds>(
+    std::chrono::system_clock::now().time_since_epoch()).count();
+
 
   DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
 
