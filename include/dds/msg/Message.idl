@@ -33,7 +33,9 @@ module Lidar {
   @topic
   struct PointCloud {
     uint16 frame_id;
-    int64 time;
+    int64 time_create;
+    int64 time_sent;
+    int64 time_sensor;
 
     Point cloud[1024*128];
   };
