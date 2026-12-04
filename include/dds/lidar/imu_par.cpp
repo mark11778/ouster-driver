@@ -1,20 +1,7 @@
 #include "dds/lidar/imu_par.h"
 
-IMU_par::IMU_par(IMU_parse p_imu) 
-  : parser_(p_imu) {
-  int argc = 1;
-  char arg0[] = "imu_data";
-  char* argv[] = {arg0, nullptr};
-
-  dpf_ = TheParticipantFactoryWithArgs(argc, argv);
-
-  OpenDDS::DCPS::RcHandle<OpenDDS::RTPS::RtpsDiscovery> dis =
-    OpenDDS::DCPS::make_rch<OpenDDS::RTPS::RtpsDiscovery> (
-      "DEFAULT_RTPS"
-    );
-  TheServiceParticipant->add_discovery(dis);
-  TheServiceParticipant->set_repo_domain(17, dis->key());
-
+IMU_par::IMU_par() {
+  // ------
   par_ = dpf_->create_participant(
       17,
       PARTICIPANT_QOS_DEFAULT,
@@ -68,25 +55,13 @@ IMU_par::IMU_par(IMU_parse p_imu)
   writer_ = message_writer;
 }
 
-int IMU_par::publish_msg(std::string_view raw) {
+int IMU_par::publish_msg(Lidar::IMU& msg) {
   if(CORBA::is_nil(writer_.in())) return -1;
 
-  lidar_packet::DataBlock* dat = parser_.parse(raw);
+  msg.time_sent = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::system_clock::now().time_since_epoch()).count();
 
-  Lidar::IMU pub;
-  pub.timeIMU = dat->timeIMU;
-  pub.timeACCEL = dat->timeAccel;
-  pub.timeGYRO = dat->timeGyro;
-
-  pub.x_accel = dat->x_accel;
-  pub.y_accel = dat->y_accel;
-  pub.z_accel = dat->z_accel;
-
-  pub.x_angvel = dat->x_angVel;
-  pub.y_angvel = dat->y_angVel;
-  pub.z_angvel = dat->z_angVel;
-
-  DDS::ReturnCode_t ret = writer_->write(pub, DDS::HANDLE_NIL);
+  DDS::ReturnCode_t ret = writer_->write(msg, DDS::HANDLE_NIL);
 
   if(ret != DDS::RETCODE_OK) return -1;
   return 0;

@@ -17,7 +17,6 @@ class DDS_mng {
     int send_log(const std::string, const std::string);
     int send_imu(const std::string_view);
 
-    void start_imu_topic(IMU_parse);
 
   private:
     LiDAR_logger_par ll_par_;

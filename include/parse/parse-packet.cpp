@@ -10,14 +10,15 @@
 #include <utility>
 #include <type_traits>
 
-lidar_packet::DataBlock* IMU_parse::parse(std::string_view raw) {
-  if (raw.size() != sizeof(lidar_packet::DataBlock)) return nullptr;
-  std::cout << " in imu parse\n";
-  struct lidar_packet::DataBlock * out = new lidar_packet::DataBlock{};
-  std::memset(out, 0, sizeof(*(out)));
-  std::memcpy(out, raw.data(), sizeof(*(out)));
-  printpkt(out);
-  return out;
+void IMU_parse::parse(std::string_view raw) {
+  if (raw.size() != sizeof(lidar_packet::DataBlock)) return;
+  Lidar::IMU msg{};
+  msg.time_create = std::chrono::duration_cast<std::chrono::nanoseconds>(
+      std::chrono::system_clock::now().time_since_epoch()).count();
+
+  std::memcpy(&msg.timeIMU, raw.data(), sizeof(raw));
+
+  imu_par_.publish_msg(msg);
 }
 
 void IMU_parse::printpkt(const lidar_packet::DataBlock* val) const {
@@ -97,7 +98,7 @@ void LiDAR_parse::parse(std::string_view raw) {
         ++sequence_;
         current_ = create_frame(id);
     }
-    if (!current_) return; 
+    if (!current_) return;
 
     ++current_->pkts_seen;
     work.frame = current_;

@@ -14,22 +14,23 @@
 
 #include "parse/packet/packet_components.h"
 #include "dds/lidar/pc_par.h"
+#include "dds/lidar/imu_par.h"
 
 class IMU_parse {
-public:
-    IMU_parse() = default;
-    lidar_packet::DataBlock* parse(std::string_view raw);
-private:
-    void publish_data(lidar_packet::DataBlock*);
-    void printpkt(const lidar_packet::DataBlock*) const;
+  public:
+      IMU_parse(IMU_par& imu) : imu_par_(imu) {};
+
+      void parse(std::string_view raw);
+  private:
+      IMU_par& imu_par_;
+      void publish_data(lidar_packet::DataBlock*);
+      void printpkt(const lidar_packet::DataBlock*) const;
 };
 
 class LiDAR_parse {
 public:
     explicit LiDAR_parse(PC_par& pc_topic);
     ~LiDAR_parse();
-    LiDAR_parse(const LiDAR_parse&) = delete;
-    LiDAR_parse& operator=(const LiDAR_parse&) = delete;
 
     void parse(std::string_view raw);
 
