@@ -24,7 +24,7 @@ class IMU_parse {
   private:
       IMU_par& imu_par_;
       void publish_data(lidar_packet::DataBlock*);
-      void printpkt(const lidar_packet::DataBlock*) const;
+      void printpkt(const Lidar::IMU& val) const;
 };
 
 class LiDAR_parse {

@@ -16,19 +16,20 @@ void IMU_parse::parse(std::string_view raw) {
   msg.time_create = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::system_clock::now().time_since_epoch()).count();
 
-  std::memcpy(&msg.timeIMU, raw.data(), sizeof(raw));
-
+  std::memcpy(&msg.timeIMU, raw.data(), raw.size());
+  // printpkt(msg);
   imu_par_.publish_msg(msg);
 }
 
-void IMU_parse::printpkt(const lidar_packet::DataBlock* val) const {
+void IMU_parse::printpkt(const Lidar::IMU& val) const {
   std::cout << 
-    "X acceleration : " << std::to_string(val->x_accel) << "\n" <<
-    "Y acceleration : " << std::to_string(val->y_accel) << "\n" <<
-    "Z acceleration : " << std::to_string(val->z_accel) << "\n" <<
-    "X Angular Velocity: " << std::to_string(val->x_angVel) << "\n" <<
-    "Y Angular Velocity: " << std::to_string(val->y_angVel) << "\n" <<
-    "Z Angular Velocity: " << std::to_string(val->z_angVel) << "\n";
+    "recv time : "  << std::to_string(val.time_create) << "\n" <<
+    "X acceleration : " << std::to_string(val.x_accel) << "\n" <<
+    "Y acceleration : " << std::to_string(val.y_accel) << "\n" <<
+    "Z acceleration : " << std::to_string(val.z_accel) << "\n" <<
+    "X Angular Velocity: " << std::to_string(val.x_angvel) << "\n" <<
+    "Y Angular Velocity: " << std::to_string(val.y_angvel) << "\n" <<
+    "Z Angular Velocity: " << std::to_string(val.z_angvel) << "\n";
 }
 
 namespace {
