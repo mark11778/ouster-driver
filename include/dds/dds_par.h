@@ -10,7 +10,9 @@
 
 class DDS_par {
 public:
-    DDS_par() = default;
+    explicit DDS_par(DDS::DomainParticipantFactory_var dpf)
+        : dpf_(dpf)
+    {}
 
     virtual ~DDS_par() {
         if (!CORBA::is_nil(par_.in())) {

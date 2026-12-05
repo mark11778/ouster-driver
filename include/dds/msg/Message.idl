@@ -9,6 +9,9 @@ module Logger {
 module Lidar {
   @topic
   struct IMU {
+    int64 time_create;
+    int64 time_sent;
+
     int64 timeIMU;
     int64 timeACCEL;
     int64 timeGYRO;

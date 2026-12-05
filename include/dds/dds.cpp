@@ -6,8 +6,7 @@ int DDS_mng::send_log(const std::string log_msg, const std::string log_level) {
 
 int DDS_mng::send_imu(const std::string_view raw) {
   if(!imu_par_) return -1;
-
-  return imu_par_->publish_msg(raw);
+  return 0;
 }
 
 DDS_mng::DDS_mng() {
@@ -22,6 +21,5 @@ DDS_mng::DDS_mng() {
 void DDS_mng::start_imu_topic(IMU_parse p_imu) {
   // TODO: add checks for creation and participate status
   send_log("Initlaizing imu data stream", "DEBUG");
-  imu_par_ = std::make_unique<IMU_par>(p_imu);
   send_log("Finished initlaizing imu data stream", "DEBUG");
 }
