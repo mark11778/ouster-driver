@@ -5,7 +5,7 @@
 
 class PC_par : public DDS_par {
   public:
-    PC_par();
+    PC_par(DDS::DomainParticipantFactory_var);
     ~PC_par() override = default;
 
     int publish_msg(Lidar::PointCloud& pub);

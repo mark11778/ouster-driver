@@ -5,7 +5,7 @@
 
 class IMU_par : public DDS_par {
   public:
-    IMU_par();
+    IMU_par(DDS::DomainParticipantFactory_var);
     ~IMU_par() override = default;
 
     int publish_msg(Lidar::IMU& msg);

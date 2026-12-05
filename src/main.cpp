@@ -6,16 +6,17 @@
 #include "dds/lidar/pc_par.h"
 
 
+
+DDS::DomainParticipantFactory_var dpf;
+
 void start_logger() {
   ;
 }
 
 void start_imu() {
-  IMU_par imu_top{};
-  std::cout << "asdfasdfasdfasdf asd" << std::endl;
+  IMU_par imu_top{dpf};
   IMU_parse imu{imu_top};
 
-  std::cout << "here\n" << std::endl;
   int size {sizeof(lidar_packet::DataBlock)};
 
   int port = 7503;
@@ -38,7 +39,7 @@ void start_imu() {
 }
 
 void start_pointcloud() {
-  PC_par pc_top{};
+  PC_par pc_top{dpf};
   LiDAR_parse pointcloud{pc_top};
 
   int size {sizeof(lidar_packet::Header)};
@@ -66,34 +67,21 @@ void start_pointcloud() {
   rx.start_listening();
 }
 
-int main (int argc, char* argv[]) {
-  // DDS_mng dds_mnger{};
-  DDS::DomainParticipantFactory_var dpf =
-    TheParticipantFactoryWithArgs(argc, argv);
+int main(int argc, char* argv[]) {
+    dpf = TheParticipantFactoryWithArgs(argc, argv);
 
-  //IMU_parse imu{};
-  //dds_mnger.start_imu_topic(imu);
-  //
-  std::cout << "heqwerqwerqwer" <<std::endl;
-  start_imu();
+    if (argc < 2) {
+        std::cerr << "Specify imu or lidar\n";
+        return 1;
+    }
 
-  //std::thread t1(start_imu);
+    std::string mode = argv[1];
 
-  //while (true) {;}
+    if (mode == "imu") {
+        start_imu();
+    } else if (mode == "lidar") {
+        start_pointcloud();
+    }
 
-
-  // intialize rx-socket
-  // dds_mnger.send_log("Intializing rx-socket", "INFO");
- 
-  // dds_mnger.send_log("finished rx-socket intialization", "INFO");
-
-  // intialize parse-packet
-  //dds_mnger.send_log("intializing packet parser", "INFO");
-
-
-  // rx.set_callback([&dds_mnger](std::string_view raw) {
-  //     dds_mnger.send_imu(raw);
-  // });
-
-  return 0;
+    return 0;
 }

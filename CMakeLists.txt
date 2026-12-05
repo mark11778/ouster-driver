@@ -31,8 +31,6 @@ add_library(driver STATIC
 
   include/dds/dds.h 
   include/dds/dds_par.h 
-  include/dds/logger/logger_par.h 
-  include/dds/logger/logger_par.cpp 
   include/dds/lidar/imu_par.h 
   include/dds/lidar/imu_par.cpp 
   include/dds/lidar/pc_par.h 

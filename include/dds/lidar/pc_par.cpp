@@ -1,9 +1,7 @@
 #include "dds/lidar/pc_par.h"
 
-PC_par::PC_par() {
-
-  dpf_ = TheParticipantFactory;
-
+PC_par::PC_par(DDS::DomainParticipantFactory_var dpf) 
+  : DDS_par(dpf) {
   par_ = dpf_->create_participant(
       17,
       PARTICIPANT_QOS_DEFAULT,

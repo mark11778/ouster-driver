@@ -1,11 +1,10 @@
 #include "dds/lidar/imu_par.h"
 
-IMU_par::IMU_par() {
+IMU_par::IMU_par(DDS::DomainParticipantFactory_var dpf)
+  : DDS_par(dpf) {
   // ------
-  dpf_ = TheParticipantFactory;
-  std::cout << "in con" << std::endl;
   par_ = dpf_->create_participant(
-      17,
+      18,
       PARTICIPANT_QOS_DEFAULT,
       0,
       OpenDDS::DCPS::DEFAULT_STATUS_MASK
@@ -22,7 +21,6 @@ IMU_par::IMU_par() {
     error_ = std::string{"failed to create particiant \n"};
     return;
   }
-  std::cout << "in con" << std::endl;
 
   DDS::Topic_var top = par_->create_topic(
     "imu_data",
@@ -58,10 +56,8 @@ IMU_par::IMU_par() {
     error_ = std::string{"failed to either create or narrow writer\n"};
     return;
   }
-  std::cout << "in con" << std::endl;
 
   writer_ = message_writer;
-  std::cout << "in con" << std::endl;
 }
 
 int IMU_par::publish_msg(Lidar::IMU& msg) {
