@@ -2,6 +2,8 @@
 
 IMU_par::IMU_par() {
   // ------
+  dpf_ = TheParticipantFactory;
+  std::cout << "in con" << std::endl;
   par_ = dpf_->create_participant(
       17,
       PARTICIPANT_QOS_DEFAULT,
@@ -20,6 +22,7 @@ IMU_par::IMU_par() {
     error_ = std::string{"failed to create particiant \n"};
     return;
   }
+  std::cout << "in con" << std::endl;
 
   DDS::Topic_var top = par_->create_topic(
     "imu_data",
@@ -34,12 +37,16 @@ IMU_par::IMU_par() {
           PUBLISHER_QOS_DEFAULT,
           nullptr,
           OpenDDS::DCPS::DEFAULT_STATUS_MASK
-      );
+  );
+  
+  DDS::DataWriterQos qos;
+  publisher->get_default_datawriter_qos(qos);
+  qos.reliability.kind = DDS::BEST_EFFORT_RELIABILITY_QOS;
 
   DDS::DataWriter_var wri =
     publisher->create_datawriter(
         top,
-        DATAWRITER_QOS_DEFAULT,
+        qos,
         nullptr,
         OpenDDS::DCPS::DEFAULT_STATUS_MASK
       );
@@ -51,8 +58,10 @@ IMU_par::IMU_par() {
     error_ = std::string{"failed to either create or narrow writer\n"};
     return;
   }
+  std::cout << "in con" << std::endl;
 
   writer_ = message_writer;
+  std::cout << "in con" << std::endl;
 }
 
 int IMU_par::publish_msg(Lidar::IMU& msg) {

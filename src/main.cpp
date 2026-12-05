@@ -1,4 +1,5 @@
 #include <iostream>
+#include <thread>
 
 #include "parse/parse-packet.h"
 #include "packets/rx-socket.h"
@@ -11,8 +12,10 @@ void start_logger() {
 
 void start_imu() {
   IMU_par imu_top{};
-  IMU_parse imu_data{imu_top};
+  std::cout << "asdfasdfasdfasdf asd" << std::endl;
+  IMU_parse imu{imu_top};
 
+  std::cout << "here\n" << std::endl;
   int size {sizeof(lidar_packet::DataBlock)};
 
   int port = 7503;
@@ -26,11 +29,17 @@ void start_imu() {
   }
   rx.set_num_packets(-1);
   rx.set_connection(true);
+
+  rx.set_callback([&imu](std::string_view raw) {
+      imu.parse(raw);
+  });
+
+  rx.start_listening();
 }
 
 void start_pointcloud() {
-  PC_par lid{};
-  LiDAR_parse pointcloud{lid};
+  PC_par pc_top{};
+  LiDAR_parse pointcloud{pc_top};
 
   int size {sizeof(lidar_packet::Header)};
   size += sizeof(lidar_packet::Footer);
@@ -64,7 +73,13 @@ int main (int argc, char* argv[]) {
 
   //IMU_parse imu{};
   //dds_mnger.start_imu_topic(imu);
-  start_pointcloud();
+  //
+  std::cout << "heqwerqwerqwer" <<std::endl;
+  start_imu();
+
+  //std::thread t1(start_imu);
+
+  //while (true) {;}
 
 
   // intialize rx-socket
