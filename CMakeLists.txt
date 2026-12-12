@@ -37,17 +37,27 @@ add_library(driver STATIC
   include/dds/lidar/pc_par.cpp
 )
 
-target_link_libraries(driver PRIVATE dds_messages)
+target_link_libraries(driver
+  PUBLIC
+    dds_messages
+    OpenDDS::Rtps
+    OpenDDS::Rtps_Udp
+)
 
-target_include_directories(driver 
-  PUBLIC 
-  ${CMAKE_CURRENT_SOURCE_DIR}/include
+target_include_directories(driver
+  PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${OpenDDS_DIR}/../dds/DCPS/RTPS
+)
+
+target_include_directories(driver
+  PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 add_executable(main src/main.cpp)
-target_link_libraries(main 
-  PRIVATE 
-    driver 
-    dds_messages 
-    OpenDDS::Rtps 
-    OpenDDS::Rtps_Udp)
+
+target_link_libraries(main
+  PRIVATE
+    driver
+)
