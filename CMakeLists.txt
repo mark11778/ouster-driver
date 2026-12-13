@@ -11,7 +11,7 @@ add_library(dds_messages)
 
 opendds_target_sources(dds_messages 
   PUBLIC 
-    include/dds/msg/Message.idl
+    msg/Message.idl
 )
 
 target_link_libraries(dds_messages 
@@ -20,21 +20,24 @@ target_link_libraries(dds_messages
 )
 
 add_library(driver STATIC 
-  include/parse/parse-packet.cpp 
   include/parse/parse-packet.h 
   include/parse/packet/packet_components.h 
   include/parse/packet/point.h 
   include/parse/lidar-config.h 
 
-  include/packets/rx-socket.cpp 
   include/packets/rx-socket.h 
 
   include/dds/dds.h 
   include/dds/dds_par.h 
   include/dds/lidar/imu_par.h 
-  include/dds/lidar/imu_par.cpp 
   include/dds/lidar/pc_par.h 
-  include/dds/lidar/pc_par.cpp
+
+  src/parse/parse-packet.cpp 
+
+  src/packets/rx-socket.cpp 
+
+  src/participants/imu_par.cpp 
+  src/participants/pc_par.cpp 
 )
 
 target_link_libraries(driver

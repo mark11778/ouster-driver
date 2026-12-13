@@ -6,7 +6,6 @@
 #include <string_view>
 #include <string>
 
-#include "dds/logger/logger_par.h"
 #include "dds/lidar/imu_par.h"
 
 class DDS_mng {
