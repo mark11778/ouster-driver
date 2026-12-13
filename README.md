@@ -1,8 +1,11 @@
 # Ouster Driver (Packet to DDS message)
 
-## External topic definitions
+## Setup commands
 
+## External topic definitions
 ### IMU
+Topic: imu_data
+Domain: 18
 ```idl
   struct IMU {
     int64 time_create;
@@ -22,6 +25,8 @@
   };
 ```
 ### PointCloud
+Topic: point_cloud
+Domain: 17
 ```idl
   struct Point {
     float x;
