@@ -1,4 +1,4 @@
-# Ouster Driver (Packet to DDS message)
+# Ouster Driver (UDP Packet to DDS message)
 
 ## Setup commands
 
