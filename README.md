@@ -2,6 +2,16 @@
 
 ## Setup commands
 
+### Dependencies
+Expects a version of OpenDDS to be configued for each script. Requires a cross compiled version of OpenDDS to be able to compile local code to pi.
+
+```schell
+./scripts/build.sh
+
+./build/main imu -DCPSConfigFile config/rtps.ini
+./build/main lidar -DCPSConfigFile config/rtps.ini
+```
+
 ## External topic definitions
 ### IMU
 Topic: imu_data
