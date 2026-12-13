@@ -54,7 +54,7 @@ Domain: 17
 ### IMU Node:
 ```mermaid
 flowchart TD
-    A[Ouster Sensor] -->|Port 7503| B(RX Socket)
+    A[Ouster Sensor] -->|Port 7503| B[RX Socket]
     B --> |Raw Network data| D
     subgraph D [IMU Parse]
         F[Create DDS Msg] --> E[Populate DDS Msg]
