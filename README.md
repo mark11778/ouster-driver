@@ -59,7 +59,7 @@ flowchart TD
     subgraph D [IMU Parse]
         F[Create DDS Msg] --> E[Populate DDS Msg]
     end 
-    D -->|Domain 17| G[Publish data to DDS]
+    D -->|Domain 18| G[Publish data to DDS]
 ```
 
 ### PointCloud Node:
